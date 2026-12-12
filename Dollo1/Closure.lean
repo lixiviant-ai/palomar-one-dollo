@@ -27,9 +27,6 @@ theorem not_closed_pair {supports H : Finset (Finset α)} (h : ¬ ClosedFor supp
     by_contra hnc
     exact hc (hn (S, F) (Finset.mem_product.mpr ⟨hS, hF⟩) hnc)
 
-noncomputable def badPair (supports H : Finset (Finset α)) (h : ¬ ClosedFor supports H) :
-    Finset α × Finset α := Classical.choose (not_closed_pair h)
-
 theorem badPair_spec (supports H : Finset (Finset α)) (h : ¬ ClosedFor supports H) :
     badPair supports H h ∈ supports ×ˢ H ∧
       ¬ Compatible (badPair supports H h).1 (badPair supports H h).2 ∧
@@ -51,22 +48,8 @@ theorem forceSet_growth {H : Finset (Finset α)} {S F : Finset α}
   simp only [Finset.mem_union, Finset.mem_sdiff]
   tauto
 
-noncomputable def saturate (supports : Finset (Finset α)) :
-    ℕ → Finset (Finset α) → Option (Finset (Finset α))
-  | 0, _ => none
-  | fuel + 1, H => by
-    classical
-    exact if IsLaminar H then
-      if h : ClosedFor supports H then some H
-      else let p := badPair supports H h
-           saturate supports fuel (forceSet H p.1 p.2)
-    else none
-
 def ClosureResult (U : Finset α) (supports H K : Finset (Finset α)) : Prop :=
   H ⊆ K ∧ IsLaminar K ∧ (∀ A ∈ K, A.Nonempty) ∧ Bounded U K ∧ ClosedFor supports K
-
-def Model (supports H C : Finset (Finset α)) : Prop :=
-  IsLaminar C ∧ H ⊆ C ∧ CoversAll C supports
 
 theorem saturate_spec (U : Finset α) (supports : Finset (Finset α))
     (hSU : Bounded U supports) (fuel : ℕ) (H : Finset (Finset α))

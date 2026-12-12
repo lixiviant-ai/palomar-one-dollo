@@ -16,11 +16,6 @@ namespace Dollo1
 
 variable {α : Type} [DecidableEq α]
 
-noncomputable def livePairs (H tried : Finset (Finset α)) : Finset (Finset α × Finset α) := by
-  classical
-  exact (candidatePairs H).filter fun p => p.1 ∪ p.2 ∉ tried ∧
-    ∀ P ∈ H, (p.1 ⊂ P → p.1 ∪ p.2 ⊆ P) ∧ (p.2 ⊂ P → p.1 ∪ p.2 ⊆ P)
-
 def CacheValid (supports H tried : Finset (Finset α)) : Prop :=
   ∀ D ∈ tried, (∃ A ∈ H, ∃ B ∈ H, A ≠ B ∧ D = A ∪ B) ∧
     (D ∈ H ∨ ∀ C, ¬ Model supports (insert D H) C)
@@ -88,22 +83,6 @@ theorem cache_step {U : Finset α} {supports H tried : Finset (Finset α)}
     rintro hno C ⟨hl, hc, hcov⟩
     exact hno C ⟨hl, (Finset.insert_subset_insert D hsub).trans hc, hcov⟩
 
-/-- Returns a witness if one exists, the number of trials, and the charge
-for compatibility scans within those trials. -/
-noncomputable def cachedFrom (U : Finset α) (supports : Finset (Finset α)) :
-    ℕ → Finset (Finset α) → Finset (Finset α) → Option (Finset (Finset α)) × ℕ × ℕ
-  | 0, _, _ => (none, 0, 0)
-  | fuel + 1, H, tried => by
-    classical
-    exact if CoversAll H supports then (some H, 0, 0)
-      else if h : (livePairs H tried).Nonempty then
-        let p := h.choose
-        let trial := queueTrial U supports H p
-        let K := trial.1.getD H
-        let rest := cachedFrom U supports fuel K (insert (p.1 ∪ p.2) tried)
-        (rest.1, rest.2.1 + 1, rest.2.2 + trial.2)
-      else (none, 0, 0)
-
 theorem cachedFrom_spec (U : Finset α) (supports : Finset (Finset α))
     (hSU : Bounded U supports) (fuel : ℕ) (H tried : Finset (Finset α))
     (hs : State U supports H) (hr : U.Nonempty → U ∈ H) (hv : CacheValid supports H tried)
@@ -135,9 +114,6 @@ theorem cachedFrom_spec (U : Finset α) (supports : Finset (Finset α))
       exact Nat.add_le_add hcost (queueTrial_spec hs hSU hp).1
     · rename_i hn h
       exact ⟨by simpa using cache_card hs hv, Nat.zero_le _, fun hf => h (live_of_feasible hs hSU hv hf hn)⟩
-
-noncomputable def cached (U : Finset α) (supports : Finset (Finset α)) :=
-  cachedFrom U supports (Nat.choose (2 * U.card - 1) 2 + 1) (initial U) ∅
 
 theorem cached_recognition (U : Finset α) (supports : Finset (Finset α))
     (hSU : Bounded U supports) :

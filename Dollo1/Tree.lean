@@ -10,48 +10,6 @@ set_option autoImplicit false
 
 namespace Dollo1
 
-/-- The internal vertices form a finite rooted ancestor order. The ancestors
-of each vertex are linearly ordered. Row i is a separate leaf attached by
-an unchanged edge to tip i. Every internal vertex leads to some such leaf. -/
-structure TaxonTree (m : ℕ) where
-  V : Type
-  nodes : Finset V
-  allNodes : ∀ v, v ∈ nodes
-  root : V
-  tip : Fin m → V
-  anc : V → V → Prop
-  refl : ∀ v, anc v v
-  trans : ∀ {a b c}, anc a b → anc b c → anc a c
-  antisymm : ∀ {a b}, anc a b → anc b a → a = b
-  path : ∀ {a b v}, anc a v → anc b v → anc a b ∨ anc b a
-  rooted : ∀ v, anc root v
-  reaches : ∀ v, ∃ i, anc v (tip i)
-
-/-- A directed internal edge is a strict ancestor pair with no intervening vertex. -/
-def TreeEdge {m : ℕ} (T : TaxonTree m) (a b : T.V) : Prop :=
-  T.anc a b ∧ a ≠ b ∧ ∀ v, T.anc a v → T.anc v b → v = a ∨ v = b
-
-/-- For each of the two directions of state change, at most one edge has
-that change. Unchanged edges are unrestricted. -/
-def UniqueChanges {m : ℕ} (T : TaxonTree m) (f : T.V → Bool) : Prop :=
-  ∀ a b c d, TreeEdge T a b → TreeEdge T c d →
-    f a ≠ f b → f a = f c → f b = f d → a = c ∧ b = d
-
-/-- A matrix labelling on T starts at zero, gives each leaf its row, and
-allows at most one gain and at most one loss per column on the entire tree. -/
-def TreeExplains {m n : ℕ} (T : TaxonTree m) (M : Fin m → Fin n → Bool) : Prop :=
-  ∃ f : T.V → Fin n → Bool, ∀ j,
-    f T.root j = false ∧ (∀ i, f (T.tip i) j = M i j) ∧ UniqueChanges T (fun v => f v j)
-
-/-- The rows descended from an internal vertex. -/
-noncomputable def BelowRows {m : ℕ} (T : TaxonTree m) (v : T.V) : Finset (Fin m) := by
-  classical
-  exact Finset.univ.filter (fun i => T.anc v (T.tip i))
-
-/-- All descendant leaf sets, including those of the row leaves themselves. -/
-noncomputable def TreeClades {m : ℕ} (T : TaxonTree m) : Finset (Finset (Fin m)) :=
-  T.nodes.image (BelowRows T) ∪ Finset.univ.image (fun i : Fin m => ({i} : Finset (Fin m)))
-
 variable {m n : ℕ} {T : TaxonTree m}
 
 theorem mem_below {v : T.V} {i : Fin m} : i ∈ BelowRows T v ↔ T.anc v (T.tip i) := by

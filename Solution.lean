@@ -27,7 +27,7 @@ theorem closed_family_safe {supports H : Finset (Finset α)}
     ∃ L : Finset (Finset α), IsLaminar L ∧ H ⊆ L ∧ CoversAll L supports := by
   exact Dollo1.closed_family_safe hH hne hclosed hfeas
 
-/-- **Theorem 6.** For supports in U and any family H of nonempty subsets of U, some laminar cover contains H exactly when the unrestricted instance is feasible and saturation of H succeeds with the stated fuel. H need not start laminar. -/
+/-- **Corollary 6a.** For supports in U and any family H of nonempty subsets of U, some laminar cover contains H exactly when the unrestricted instance is feasible and saturation of H succeeds with the stated fuel. H need not start laminar. -/
 theorem seed_extension_iff {U : Finset α} {supports H : Finset (Finset α)}
     (hSU : Bounded U supports) (hne : ∀ A ∈ H, A.Nonempty) (hHU : Bounded U H) :
     (∃ L, IsLaminar L ∧ H ⊆ L ∧ CoversAll L supports) ↔
@@ -35,7 +35,7 @@ theorem seed_extension_iff {U : Finset α} {supports H : Finset (Finset α)}
         ∃ K, saturate supports (U.card * (U.card + 1) + 1) H = some K := by
   exact Dollo1.seed_extension_iff hSU hne hHU
 
-/-- **Theorem 6.** Assume unrestricted feasibility, supports in U and nonempty seeds in U. A single laminar cover contains all seeds if and only if each pair of seeds, allowing repetition, occurs together in some laminar cover that may depend on the pair. -/
+/-- **Corollary 6b.** Assume unrestricted feasibility, supports in U and nonempty seeds in U. A single laminar cover contains all seeds if and only if each pair of seeds, allowing repetition, occurs together in some laminar cover that may depend on the pair. -/
 theorem pairwise_extension_iff {U : Finset α} {supports H : Finset (Finset α)}
     (hSU : Bounded U supports) (hne : ∀ A ∈ H, A.Nonempty) (hHU : Bounded U H)
     (hf : Feasible supports) :
@@ -92,23 +92,24 @@ theorem tree_clades_iff {m n : ℕ} (hm : 0 < m) (M : Fin m → Fin n → Bool)
       Realizes Finset.univ (columns M) L := by
   exact Dollo1.tree_clades_iff hm M L
 
-/-- **Theorem 8.** The uncached reconstruction finds the clades of an explaining tree or rules out all such trees. -/
+/-- **Theorem 8.** With at least one row, uncached reconstruction finds the clades of an explaining tree or rules out all such trees. -/
 theorem tree_reconstruction {m n : ℕ} (hm : 0 < m) (M : Fin m → Fin n → Bool) :
     match reconstruct M with
     | none => ¬ ∃ T : TaxonTree m, TreeExplains T M
     | some L => ∃ T : TaxonTree m, TreeExplains T M ∧ TreeClades T = L := by
   exact Dollo1.tree_reconstruction hm M
 
-/-- **Theorem 10.** Cached sibling search is correct. With b the clade bound, it tries at most b choose two unions and charges at most (b+1)(b+d) compatibility checks per trial for d distinct supports. -/
+/-- **Theorem 10.** For supports contained in U, cached search returns a realizing hierarchy or rules out every such hierarchy. With b = max(0, 2|U| − 1) and d distinct supports, it makes at most C(b,2) trials and charges at most C(b,2)(b+1)(b+d) compatibility checks in total. -/
 theorem cached_recognition (U : Finset α) (supports : Finset (Finset α))
     (hSU : Bounded U supports) :
     1 + (cached U supports).2.1 ≤ 1 + Nat.choose (2 * U.card - 1) 2 ∧
     (cached U supports).2.2 ≤ Nat.choose (2 * U.card - 1) 2 *
       ((2 * U.card - 1 + 1) * (2 * U.card - 1 + supports.card)) ∧
-    match (cached U supports).1 with
-    | none => ¬ ∃ L, Realizes U supports L
-    | some L => Realizes U supports L := by
-  exact Dollo1.cached_recognition U supports hSU
+    Option.elim (cached U supports).1 (¬ ∃ L, Realizes U supports L)
+      (fun L => Realizes U supports L) := by
+  obtain ⟨ht, hc, hr⟩ := Dollo1.cached_recognition U supports hSU
+  refine ⟨ht, hc, ?_⟩
+  cases h : (cached U supports).1 <;> rw [h] at hr <;> exact hr
 
 /-- **Proposition 11.** For bounded nonempty seeds including all singletons, a refutation exists exactly when no laminar cover contains the seeds. -/
 theorem refutation_iff {U : Finset α} {supports seeds : Finset (Finset α)}

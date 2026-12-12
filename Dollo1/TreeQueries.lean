@@ -12,16 +12,6 @@ set_option autoImplicit false
 
 namespace Dollo1
 
-def columnSupport {m n : ℕ} (M : Fin m → Fin n → Bool) (j : Fin n) : Finset (Fin m) :=
-  Finset.univ.filter fun i => M i j = true
-
-/-- One tree and one labelling explain all columns, with no downward change
-from true to false on any edge for a column in J. -/
-def AvoidsLosses {m n : ℕ} (M : Fin m → Fin n → Bool) (J : Finset (Fin n)) : Prop :=
-  ∃ T : TaxonTree m, ∃ f : T.V → Fin n → Bool, ∀ j,
-    f T.root j = false ∧ (∀ i, f (T.tip i) j = M i j) ∧ UniqueChanges T (fun v => f v j) ∧
-    (j ∈ J → ∀ a b, TreeEdge T a b → f a j = true → f b j = true)
-
 variable {m n : ℕ} {T : TaxonTree m}
 
 theorem lossless_clade (f : T.V → Bool) (hz : f T.root = false) (hu : UniqueChanges T f)

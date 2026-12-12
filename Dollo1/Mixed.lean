@@ -14,10 +14,6 @@ namespace Dollo1.Mixed
 
 variable {α : Type} [DecidableEq α]
 
-/-- At most two disjoint clades, including the empty union. -/
-def StarCover (L : Finset (Finset α)) (S : Finset α) : Prop :=
-  S = ∅ ∨ S ∈ L ∨ ∃ A ∈ L, ∃ B ∈ L, Disjoint A B ∧ S = A ∪ B
-
 theorem star_transfer {C H : Finset (Finset α)} {S : Finset α}
     (hm : ∀ A ∈ C, A.Nonempty → A ∈ H) (hc : StarCover C S) : StarCover H S := by
   have single : ∀ A ∈ C, A = ∅ ∨ A ∈ H := by
@@ -105,9 +101,6 @@ theorem star_forces {C : Finset (Finset α)} {S F : Finset α}
     · exact (nb fb).elim
   · exact (na fa).elim
 
-def TypedCover (L : Finset (Finset α)) (p : Bool × Finset α) : Prop :=
-  if p.1 then StarCover L p.2 else DolloCover L p.2
-
 def TypedBounded (U : Finset α) (supports : Finset (Bool × Finset α)) : Prop :=
   ∀ p ∈ supports, p.2 ⊆ U
 
@@ -137,9 +130,6 @@ theorem typed_restrict {L : Finset (Finset α)} {p : Bool × Finset α} {U : Fin
   by_cases hp : p.1 = true <;> simp only [hp, ↓reduceIte] at hc ⊢
   · exact star_restrict hs hc
   · exact restrict_cover hs hc
-
-def mixedCoversAll (L : Finset (Finset α)) (supports : Finset (Bool × Finset α)) : Prop :=
-  ∀ S ∈ supports, TypedCover L S
 
 def mixedFeasible (supports : Finset (Bool × Finset α)) : Prop :=
   ∃ L : Finset (Finset α), IsLaminar L ∧ mixedCoversAll L supports
@@ -177,9 +167,6 @@ theorem mixedAdjoin_compatible_family (H : Finset (Finset α))
     exact mixedAdjoin_one hL hHL hS (hne F (Finset.mem_insert_self _ _))
       (fun A hA => hH A (hsub hA) F (Finset.mem_insert_self _ _))
       (fun S hS => hcompat S hS F (Finset.mem_insert_self _ _))
-
-def mixedClosedFor (supports : Finset (Bool × Finset α)) (H : Finset (Finset α)) : Prop :=
-  ∀ S ∈ supports, TypedCover H S ∨ ∀ F ∈ H, Compatible S.2 F
 
 /-- The structural door: a consistent closed forced family is safe for every SAT instance. -/
 theorem mixedClosed_family_safe {supports : Finset (Bool × Finset α)} {H : Finset (Finset α)}
@@ -247,23 +234,10 @@ theorem mixedNot_closed_pair {supports : Finset (Bool × Finset α)} {H : Finset
     by_contra hnc
     exact hc (hn (S, F) (Finset.mem_product.mpr ⟨hS, hF⟩) hnc)
 
-noncomputable def mixedBadPair (supports : Finset (Bool × Finset α)) (H : Finset (Finset α)) (h : ¬ mixedClosedFor supports H) :
-    (Bool × Finset α) × Finset α := Classical.choose (mixedNot_closed_pair h)
-
 theorem mixedBadPair_spec (supports : Finset (Bool × Finset α)) (H : Finset (Finset α)) (h : ¬ mixedClosedFor supports H) :
     mixedBadPair supports H h ∈ supports ×ˢ H ∧
       ¬ Compatible (mixedBadPair supports H h).1.2 (mixedBadPair supports H h).2 ∧
       ¬ TypedCover H (mixedBadPair supports H h).1 := Classical.choose_spec (mixedNot_closed_pair h)
-
-
-def ruleFirst (p : Bool × Finset α) (F : Finset α) : Finset α :=
-  if p.1 then p.2 ∩ F else p.2 ∪ F
-
-def ruleSecond (p : Bool × Finset α) (F : Finset α) : Finset α :=
-  if p.1 then p.2 \ F else F \ p.2
-
-def mixedForceSet (H : Finset (Finset α)) (p : Bool × Finset α) (F : Finset α) :=
-  insert (ruleFirst p F) (insert (ruleSecond p F) H)
 
 theorem mixedForceSet_growth {H : Finset (Finset α)} {p : Bool × Finset α} {F : Finset α}
     (hnot : ¬ TypedCover H p) : H.card < (mixedForceSet H p F).card := by
@@ -325,17 +299,6 @@ theorem forced_valid {H : Finset (Finset α)} {p : Bool × Finset α} {F U : Fin
     · exact ht.2.2.2
     exact hHU A ha
 
-noncomputable def mixedSaturate (supports : Finset (Bool × Finset α)) :
-    ℕ → Finset (Finset α) → Option (Finset (Finset α))
-  | 0, _ => none
-  | fuel + 1, H => by
-    classical
-    exact if IsLaminar H then
-      if h : mixedClosedFor supports H then some H
-      else let p := mixedBadPair supports H h
-           mixedSaturate supports fuel (mixedForceSet H p.1 p.2)
-    else none
-
 def mixedClosureResult (U : Finset α) (supports : Finset (Bool × Finset α)) (H K : Finset (Finset α)) : Prop :=
   H ⊆ K ∧ IsLaminar K ∧ (∀ A ∈ K, A.Nonempty) ∧ Bounded U K ∧ mixedClosedFor supports K
 
@@ -395,16 +358,6 @@ structure mixedState (U : Finset α) (supports : Finset (Bool × Finset α)) (H 
   bounded : Bounded U H
   singletons : HasSingletons U H
   closed : mixedClosedFor supports H
-
-noncomputable def mixedTryPair (U : Finset α) (supports : Finset (Bool × Finset α)) (H : Finset (Finset α))
-    (p : Finset α × Finset α) : Option (Finset (Finset α)) :=
-  mixedSaturate supports (U.card * (U.card + 1) + 1) (insert (p.1 ∪ p.2) H)
-
-noncomputable def mixedChoices (U : Finset α) (supports : Finset (Bool × Finset α)) (H : Finset (Finset α)) :
-    Finset (Finset (Finset α)) := by
-  classical
-  exact (candidatePairs H).biUnion (fun p => match mixedTryPair U supports H p with
-    | none => ∅ | some K => {K})
 
 theorem mixedMem_choices {U : Finset α} {supports : Finset (Bool × Finset α)} {H K : Finset (Finset α)} :
     K ∈ mixedChoices U supports H ↔ ∃ p ∈ candidatePairs H, mixedTryPair U supports H p = some K := by
@@ -476,22 +429,9 @@ theorem mixedChoices_nonempty_of_feasible {U : Finset α} {supports : Finset (Bo
   | some K =>
     exact ⟨K, mixedMem_choices.mpr ⟨(A, B), hp, heq⟩⟩
 
-noncomputable def mixedNextChoice (U : Finset α) (supports : Finset (Bool × Finset α)) (H : Finset (Finset α))
-    (h : (mixedChoices U supports H).Nonempty) : Finset (Finset α) := h.choose
-
 theorem mixedNextChoice_mem (U : Finset α) (supports : Finset (Bool × Finset α)) (H : Finset (Finset α))
     (h : (mixedChoices U supports H).Nonempty) : mixedNextChoice U supports H h ∈ mixedChoices U supports H :=
   h.choose_spec
-
-noncomputable def mixedDecideFrom (U : Finset α) (supports : Finset (Bool × Finset α)) :
-    ℕ → Finset (Finset α) → Bool
-  | 0, _ => false
-  | fuel + 1, H => by
-    classical
-    exact if mixedCoversAll H supports then true
-      else if h : (mixedChoices U supports H).Nonempty then
-        mixedDecideFrom U supports fuel (mixedNextChoice U supports H h)
-      else false
 
 theorem mixedDecideFrom_correct (U : Finset α) (supports : Finset (Bool × Finset α))
     (hSU : TypedBounded U supports) (fuel : ℕ) (H : Finset (Finset α))
@@ -517,14 +457,6 @@ theorem mixedDecideFrom_correct (U : Finset α) (supports : Finset (Bool × Fins
       · have hnot : ¬ mixedFeasible supports := fun hf => hn (mixedChoices_nonempty_of_feasible hstate hSU hf hcov)
         simpa only [mixedDecideFrom, ite_eq_right hcov, dite_eq_right hn, Bool.false_eq_true, false_iff] using hnot
 
-/-- A gain prescribes the support, a loss prescribes its complement.
-Empty prescribed sets require no clade. -/
-def seedFamily (U : Finset α) (P R : Finset (Finset α)) : Finset (Finset α) :=
-  (P ∪ R.image (fun A => U \ A)).erase ∅
-
-def tagged (D S : Finset (Finset α)) : Finset (Bool × Finset α) :=
-  D.image (fun A => (false, A)) ∪ S.image (fun A => (true, A))
-
 theorem tags_iff {L D S : Finset (Finset α)} :
     mixedCoversAll L (tagged D S) ↔ CoversAll L D ∧ (∀ A ∈ S, StarCover L A) := by
   constructor
@@ -539,13 +471,6 @@ theorem tags_iff {L D S : Finset (Finset α)} :
       exact hd A ha
     · obtain ⟨A, ha, rfl⟩ := Finset.mem_image.mp h
       exact hs A ha
-
-/-- Close all initial constraints before beginning any greedy merge. -/
-noncomputable def recognize (U : Finset α) (P R D S : Finset (Finset α)) : Bool :=
-  let fuel := U.card * (U.card + 1) + 1
-  match mixedSaturate (tagged D S) fuel (initial U ∪ seedFamily U P R) with
-  | none => false
-  | some K => mixedDecideFrom U (tagged D S) fuel K
 
 /-- Mixed complete-data recognition, including arbitrary prescribed clades. -/
 theorem mixed_decision (U : Finset α) (P R D S : Finset (Finset α))

@@ -73,9 +73,6 @@ theorem crossed_support_forces {C : Finset (Finset α)} {S F : Finset α}
   obtain ⟨hg,hd⟩ := crossed_events_unique hC hF hG hD hSeq hcross
   exact ⟨hg ▸ hG, hd ▸ hD⟩
 
-def forceSet (H : Finset (Finset α)) (S F : Finset α) : Finset (Finset α) :=
-  insert (S ∪ F) (insert (F \ S) H)
-
 theorem forceSet_subset_model {C H supports : Finset (Finset α)} {S F : Finset α}
     (hC : IsLaminar C) (hHC : H ⊆ C) (hcov : CoversAll C supports)
     (hS : S ∈ supports) (hF : F ∈ H) (hcross : ¬ Compatible S F) :

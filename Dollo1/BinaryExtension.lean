@@ -13,11 +13,6 @@ namespace Dollo1
 
 variable {α : Type} [DecidableEq α]
 
-def Bounded (U : Finset α) (L : Finset (Finset α)) : Prop := ∀ A ∈ L, A ⊆ U
-
-def HasSingletons (U : Finset α) (L : Finset (Finset α)) : Prop :=
-  ∀ x ∈ U, ({x} : Finset α) ∈ L
-
 theorem restrict_laminar {L : Finset (Finset α)} (hL : IsLaminar L) (U : Finset α) :
     IsLaminar (L.image (fun A => A ∩ U)) := by
   intro A hA B hB

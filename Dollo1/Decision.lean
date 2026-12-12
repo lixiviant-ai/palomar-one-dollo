@@ -12,22 +12,9 @@ namespace Dollo1
 
 variable {α : Type} [DecidableEq α]
 
-noncomputable def nextChoice (U : Finset α) (supports H : Finset (Finset α))
-    (h : (choices U supports H).Nonempty) : Finset (Finset α) := h.choose
-
 theorem nextChoice_mem (U : Finset α) (supports H : Finset (Finset α))
     (h : (choices U supports H).Nonempty) : nextChoice U supports H h ∈ choices U supports H :=
   h.choose_spec
-
-noncomputable def decideFrom (U : Finset α) (supports : Finset (Finset α)) :
-    ℕ → Finset (Finset α) → Bool
-  | 0, _ => false
-  | fuel + 1, H => by
-    classical
-    exact if CoversAll H supports then true
-      else if h : (choices U supports H).Nonempty then
-        decideFrom U supports fuel (nextChoice U supports H h)
-      else false
 
 theorem decideFrom_correct (U : Finset α) (supports : Finset (Finset α))
     (hSU : Bounded U supports) (fuel : ℕ) (H : Finset (Finset α))
@@ -58,9 +45,6 @@ theorem singleton_compatible (x : α) (A : Finset α) : Compatible ({x} : Finset
   · exact Or.inr (Or.inl (Finset.singleton_subset_iff.mpr hx))
   · exact Or.inl (Finset.disjoint_singleton_left.mpr hx)
 
-def initial (U : Finset α) : Finset (Finset α) :=
-  (insert U (U.image (fun x => ({x} : Finset α)))).erase ∅
-
 theorem initial_mem {U A : Finset α} (hA : A ∈ initial U) :
     A.Nonempty ∧ (A = U ∨ ∃ x ∈ U, A = {x}) := by
   obtain ⟨hne, hm⟩ := Finset.mem_erase.mp hA
@@ -90,9 +74,6 @@ theorem initial_state (U : Finset α) (supports : Finset (Finset α))
       (Finset.mem_image_of_mem (fun y => ({y} : Finset α)) hx)⟩
   · intro S hS
     exact Or.inr (hcompat S (hSU S hS))
-
-noncomputable def decide (U : Finset α) (supports : Finset (Finset α)) : Bool :=
-  decideFrom U supports (U.card * (U.card + 1) + 1) (initial U)
 
 /-- The bounded abstract greedy algorithm decides arbitrary finite complete-data 1-Dollo covers. -/
 theorem decide_correct (U : Finset α) (supports : Finset (Finset α))

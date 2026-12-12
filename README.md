@@ -16,7 +16,7 @@ There is a further consequence for prescribed clades. On a feasible instance, on
 
 ## What Lean checks
 
-Read [Challenge.lean](Challenge.lean) for the model and statements in namespace `Persistent`. [Solution.lean](Solution.lean) imports the same model from [Dollo1](Dollo1/) and proves the statements. [formalization.yaml](formalization.yaml) gives one account per theorem.
+Read [Challenge.lean](Challenge.lean) for the model and statements in namespace `Persistent`. [Solution.lean](Solution.lean) imports the model from [Dollo1](Dollo1/) and proves the statements. The statement generator copies the 61 definitions and structures from [Defs.lean](Dollo1/Defs.lean) in declaration order. The Challenge imports only Mathlib. [formalization.yaml](formalization.yaml) gives one account per theorem.
 
 | Paper | Compared declarations | Scope |
 |---|---|---|
@@ -51,7 +51,7 @@ lake build Dollo1 Solution Challenge
 python scripts/check_palomar_surface.py
 ```
 
-The 22 placeholder warnings belong only to Challenge. The library and Solution treat warnings as errors. The check compares statements and definitions, checks the comparator inventory and audits theorem dependencies against `propext`, `Classical.choice` and `Quot.sound`. The two generation scripts use the Python standard library. Run `scripts/generate_challenge.py` then `scripts/generate_solution.py` to regenerate the interface and comparator configuration.
+The 22 placeholder warnings belong only to Challenge. The library and Solution treat warnings as errors. The script compares source statements and definitions, checks the comparator inventory and audits theorem dependencies against `propext`, `Classical.choice` and `Quot.sound`. Palomar’s [full preflight](.github/workflows/palomar-preflight.yml) additionally runs Comparator on the compiled declarations and replays the proofs. The two generation scripts use the Python standard library. Run `scripts/generate_challenge.py` then `scripts/generate_solution.py` to regenerate the interface and comparator configuration.
 
 ## Authorship and AI use
 

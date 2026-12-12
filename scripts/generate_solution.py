@@ -17,6 +17,10 @@ if __name__ == "__main__":
     for name, (_, _, args) in RESULTS.items():
         ns = "Dollo1.Mixed" if name.startswith("mixed_") else "Dollo1"
         proof = BOUND if name == "candidate_card_bound" else f"  exact {ns}.{name} {args}"
+        if name == "cached_recognition":
+            proof = """  obtain ⟨ht, hc, hr⟩ := Dollo1.cached_recognition U supports hSU
+  refine ⟨ht, hc, ?_⟩
+  cases h : (cached U supports).1 <;> rw [h] at hr <;> exact hr"""
         body = body.replace("  sorry", proof, 1)
     header = """module
 

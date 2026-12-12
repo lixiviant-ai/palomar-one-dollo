@@ -12,12 +12,6 @@ namespace Dollo1
 
 variable {α : Type} [DecidableEq α]
 
-def CoversAll (L supports : Finset (Finset α)) : Prop :=
-  ∀ S ∈ supports, DolloCover L S
-
-def Feasible (supports : Finset (Finset α)) : Prop :=
-  ∃ L : Finset (Finset α), IsLaminar L ∧ CoversAll L supports
-
 theorem cover_mono {L K : Finset (Finset α)} {S : Finset α}
     (hLK : L ⊆ K) (hS : DolloCover L S) : DolloCover K S := by
   rcases hS with h0 | hSL | ⟨G, hG, D, hD, hDG, hS⟩
@@ -82,9 +76,6 @@ theorem adjoin_compatible_family (H : Finset (Finset α))
     exact adjoin_one hL hHL hS (hne F (Finset.mem_insert_self _ _))
       (fun A hA => hH A (hsub hA) F (Finset.mem_insert_self _ _))
       (fun S hS => hcompat S hS F (Finset.mem_insert_self _ _))
-
-def ClosedFor (supports H : Finset (Finset α)) : Prop :=
-  ∀ S ∈ supports, DolloCover H S ∨ ∀ F ∈ H, Compatible S F
 
 /-- The structural door: a consistent closed forced family is safe for every SAT instance. -/
 theorem closed_family_safe {supports H : Finset (Finset α)}

@@ -128,7 +128,6 @@ theorem graft_retains {L : Finset (Finset α)} {A F : Finset α} {r : α}
   · apply Finset.mem_union_left
     exact outer_fixed_contains F r hr hfa ▸ Finset.mem_image_of_mem (outer F r) hA
 
-
 /-- The collapse map commutes with set difference unconditionally. -/
 theorem outer_sdiff (F : Finset α) (r : α) (A B : Finset α) :
     outer F r (A \ B) = outer F r A \ outer F r B := by

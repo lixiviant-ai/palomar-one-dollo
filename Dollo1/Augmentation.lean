@@ -13,27 +13,6 @@ namespace Dollo1
 
 variable {α : Type} [DecidableEq α]
 
-structure State (U : Finset α) (supports H : Finset (Finset α)) : Prop where
-  laminar : IsLaminar H
-  nonempty : ∀ A ∈ H, A.Nonempty
-  bounded : Bounded U H
-  singletons : HasSingletons U H
-  closed : ClosedFor supports H
-
-noncomputable def candidatePairs (H : Finset (Finset α)) : Finset (Finset α × Finset α) := by
-  classical
-  exact (H ×ˢ H).filter (fun p => Disjoint p.1 p.2 ∧ p.1.Nonempty ∧ p.2.Nonempty ∧ p.1 ∪ p.2 ∉ H)
-
-noncomputable def tryPair (U : Finset α) (supports H : Finset (Finset α))
-    (p : Finset α × Finset α) : Option (Finset (Finset α)) :=
-  saturate supports (U.card * (U.card + 1) + 1) (insert (p.1 ∪ p.2) H)
-
-noncomputable def choices (U : Finset α) (supports H : Finset (Finset α)) :
-    Finset (Finset (Finset α)) := by
-  classical
-  exact (candidatePairs H).biUnion (fun p => match tryPair U supports H p with
-    | none => ∅ | some K => {K})
-
 theorem mem_choices {U : Finset α} {supports H K : Finset (Finset α)} :
     K ∈ choices U supports H ↔ ∃ p ∈ candidatePairs H, tryPair U supports H p = some K := by
   classical

@@ -13,20 +13,6 @@ namespace Dollo1
 
 variable {α : Type} [DecidableEq α]
 
-def ConflictTrace (supports : Finset (Finset α)) :
-    Finset (Finset α) → List (Finset α × Finset α) → Prop
-  | H, [] => ¬ IsLaminar H
-  | H, (S,F) :: xs => S ∈ supports ∧ F ∈ H ∧ ¬ Compatible S F ∧
-      ConflictTrace supports (forceSet H S F) xs
-
-def ShortConflict (U : Finset α) (supports H : Finset (Finset α)) : Prop :=
-  ∃ xs, ConflictTrace supports H xs ∧ xs.length ≤ 2 * U.card
-
-def Refutation (U : Finset α) (supports seeds : Finset (Finset α)) : Prop :=
-  ShortConflict U supports seeds ∨
-    ∃ H, State U supports H ∧ seeds ⊆ H ∧ ¬ CoversAll H supports ∧
-      ∀ p ∈ livePairs H ∅, ShortConflict U supports (insert (p.1 ∪ p.2) H)
-
 theorem ShortConflict.excludes {U : Finset α} {supports H C : Finset (Finset α)}
     (hc : ShortConflict U supports H) (hm : Model supports H C) : False := by
   obtain ⟨xs, ht, hlen⟩ := hc

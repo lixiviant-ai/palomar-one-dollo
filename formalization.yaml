@@ -128,14 +128,14 @@ alignment:
     status: proved
     note: If some laminar cover exists, every closed laminar family H of nonempty sets is contained
       in some laminar cover. The cover can depend on H.
-  - source: Manuscript, Corollary 6a (from Theorem 6)
+  - source: Manuscript, Corollary 6a
     lean: Persistent.seed_extension_iff
     module: Solution
     status: proved
     note: For supports in U and any family H of nonempty subsets of U, some laminar cover contains
       H exactly when the unrestricted instance is feasible and saturation of H succeeds with the
       stated fuel. H need not start laminar.
-  - source: Manuscript, Corollary 6b (from Theorem 6)
+  - source: Manuscript, Corollary 6b
     lean: Persistent.pairwise_extension_iff
     module: Solution
     status: proved
@@ -190,15 +190,15 @@ alignment:
     lean: Persistent.tree_reconstruction
     module: Solution
     status: proved
-    note: The uncached reconstruction finds the clades of an explaining tree or rules out all
-      such trees.
+    note: With at least one row, uncached reconstruction finds the clades of an explaining tree
+      or rules out all such trees.
   - source: Manuscript, Theorem 10 (supporting bound)
     lean: Persistent.cached_recognition
     module: Solution
     status: proved
-    note: Cached sibling search is correct. With b the clade bound, it tries at most b choose
-      two unions and charges at most (b+1)(b+d) compatibility checks per trial for d distinct
-      supports.
+    note: For supports contained in U, cached search returns a realizing hierarchy or rules out
+      every such hierarchy. With b = max(0, 2|U| − 1) and d distinct supports, it makes at most
+      C(b,2) trials and charges at most C(b,2)(b+1)(b+d) compatibility checks in total.
   - source: Manuscript, Proposition 11
     lean: Persistent.refutation_iff
     module: Solution

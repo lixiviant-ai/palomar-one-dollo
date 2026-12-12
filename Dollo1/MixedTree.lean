@@ -14,18 +14,6 @@ namespace Dollo1.Mixed
 
 variable {m n : ℕ} {T : TaxonTree m}
 
-/-- No return to the root state. Every changed edge ends at one of the
-specified vertices, which coincide for the single-change rule. Since
-parents are unique, this bounds the number of edges as well. -/
-def OneWay (T : TaxonTree m) (start two : Bool) (f : T.V → Bool) : Prop :=
-  f T.root = start ∧
-  (∀ u v, T.anc u v → f u ≠ start → f v ≠ start) ∧
-  ∃ g h, (two = false → g = h) ∧
-    ∀ a b, TreeEdge T a b → f a ≠ f b → b = g ∨ b = h
-
-def OneWayPanel (T : TaxonTree m) (start two : Bool) (M : Fin m → Fin n → Bool) : Prop :=
-  ∀ j, ∃ f : T.V → Bool, OneWay T start two f ∧ ∀ i, f (T.tip i) = M i j
-
 def OneWaySet (T : TaxonTree m) (start two : Bool) (A : Finset (Fin m)) : Prop :=
   ∃ f : T.V → Bool, OneWay T start two f ∧ ∀ i, i ∈ A ↔ f (T.tip i) ≠ start
 
@@ -155,13 +143,6 @@ theorem label_star {L : Finset (Finset (Fin m))}
   exact label_cones false true g d hg hd (by simp)
 
 variable {p r d s : ℕ}
-
-/-- The four column blocks share one tree. They have independent widths,
-so every block may also be absent. -/
-def MixedTreeExplains (T : TaxonTree m) (P : Fin m → Fin p → Bool)
-    (R : Fin m → Fin r → Bool) (D : Fin m → Fin d → Bool) (S : Fin m → Fin s → Bool) : Prop :=
-  OneWayPanel T false false P ∧ OneWayPanel T true false R ∧
-    TreeExplains T D ∧ OneWayPanel T false true S
 
 theorem mixed_tree_clades_iff (hm : 0 < m) (P : Fin m → Fin p → Bool)
     (R : Fin m → Fin r → Bool) (D : Fin m → Fin d → Bool) (S : Fin m → Fin s → Bool)

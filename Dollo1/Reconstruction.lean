@@ -13,17 +13,6 @@ namespace Dollo1
 
 variable {α : Type} [DecidableEq α]
 
-/-- Keep the witness instead of discarding it at the first successful coverage test. -/
-noncomputable def buildFrom (U : Finset α) (supports : Finset (Finset α)) :
-    ℕ → Finset (Finset α) → Option (Finset (Finset α))
-  | 0, _ => none
-  | fuel + 1, H => by
-    classical
-    exact if CoversAll H supports then some H
-      else if h : (choices U supports H).Nonempty then
-        buildFrom U supports fuel (nextChoice U supports H h)
-      else none
-
 theorem buildFrom_spec (U : Finset α) (supports : Finset (Finset α))
     (hSU : Bounded U supports) (fuel : ℕ) (H : Finset (Finset α))
     (hstate : State U supports H) (hroot : U.Nonempty → U ∈ H)
@@ -49,15 +38,6 @@ theorem buildFrom_spec (U : Finset α) (supports : Finset (Finset α))
         exact ih _ hk.1 (fun hu => hk.2.1 (hroot hu)) (by have := hk.2.2; omega)
       · rw [dite_eq_right hn]
         exact fun hf => hn (choices_nonempty_of_feasible hstate hSU hf hc)
-
-/-- The distinct column supports, retaining separate row indices even for equal rows. -/
-def columns {m n : ℕ} (M : Fin m → Fin n → Bool) : Finset (Finset (Fin m)) :=
-  Finset.univ.image fun j => Finset.univ.filter fun i => M i j = true
-
-/-- Bounded greedy reconstruction from the star hierarchy on all row indices. -/
-noncomputable def reconstruct {m n : ℕ} (M : Fin m → Fin n → Bool) :=
-  let U : Finset (Fin m) := Finset.univ
-  buildFrom U (columns M) (U.card * (U.card + 1) + 1) (initial U)
 
 theorem matrix_reconstruction {m n : ℕ} (M : Fin m → Fin n → Bool) :
     match reconstruct M with

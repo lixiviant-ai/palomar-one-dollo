@@ -21,11 +21,6 @@ theorem loss_avoidance {U S : Finset α} {supports : Finset (Finset α)}
     (by simpa using hne) (by simpa [Bounded] using hSU S hs)
   simpa only [Finset.singleton_subset_iff, hf, true_and] using h
 
-noncomputable def trimPanel (U : Finset α) :
-    List (Finset α) → Finset (Finset α) → Finset (Finset α)
-  | [], A => A
-  | x :: xs, A => trimPanel U xs (if decide U (A.erase x) then A else A.erase x)
-
 theorem feasible_down {A B : Finset (Finset α)} (h : A ⊆ B) (hf : Feasible B) :
     Feasible A := by
   obtain ⟨L,hl,hc⟩ := hf

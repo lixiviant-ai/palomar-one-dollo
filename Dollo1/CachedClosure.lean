@@ -15,24 +15,6 @@ namespace Dollo1
 
 variable {α : Type} [DecidableEq α]
 
-noncomputable def forcedBy (supports : Finset (Finset α)) (F : Finset α) :
-    Finset (Finset α) := by
-  classical
-  exact (supports.filter fun S => ¬ Compatible S F).biUnion fun S => forceSet ∅ S F
-
-noncomputable def worklist (supports : Finset (Finset α)) :
-    ℕ → Finset (Finset α) → Finset (Finset α) → Option (Finset (Finset α)) × ℕ
-  | 0, _, _ => (none, 0)
-  | fuel + 1, H, K => by
-    classical
-    exact if h : (H \ K).Nonempty then
-      let F := h.choose
-      if ∀ A ∈ K, Compatible F A then
-        let rest := worklist supports fuel (H ∪ forcedBy supports F) (insert F K)
-        (rest.1, rest.2 + (K.card + supports.card))
-      else (none, K.card)
-    else (some K, 0)
-
 theorem worklist_spec {U : Finset α} {supports : Finset (Finset α)}
     (hs : Bounded U supports) (fuel : ℕ) (H K : Finset (Finset α))
     (hne : ∀ A ∈ H, A.Nonempty) (hb : Bounded U H) (hl : IsLaminar K)
@@ -125,10 +107,6 @@ theorem worklist_spec {U : Finset α} {supports : Finset (Finset α)}
       ext x
       simp only [Finset.mem_union, Finset.mem_sdiff]
       tauto
-
-noncomputable def queueTrial (U : Finset α) (supports H : Finset (Finset α))
-    (p : Finset α × Finset α) :=
-  worklist supports (2 * U.card - 1 + 1) (insert (p.1 ∪ p.2) H) H
 
 theorem queueTrial_spec {U : Finset α} {supports H : Finset (Finset α)}
     (hstate : State U supports H) (hSU : Bounded U supports)
