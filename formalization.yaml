@@ -1,0 +1,257 @@
+version: v0.4
+project:
+  name: Polynomial-Time Recognition and Reconstruction of Unrestricted 1-Dollo Phylogenies via
+    Forced-Clade Closure and Laminar Grafting
+  description: Can Feng and El-Kebir’s 1-Dollo Phylogeny problem (Dolphyin, WABI 2025, Problem
+    1) be solved in polynomial time for unrestricted branching? Given a complete binary matrix
+    with at least one row, we seek a tree with an all-zero root, at most one gain per character
+    and at most one subsequent loss. Bonizzoni and coauthors previously proposed a polynomial
+    algorithm using skeleton graphs. We give an independent proof by forced clades and grafting.
+    When a column support S crosses a clade F, every explanation containing F must use S ∪ F for
+    the gain and F ∖ S for the loss. On feasible inputs, every laminar family of nonempty clades
+    closed under this rule extends to a solution. Prescribed clades can then coexist exactly when
+    every pair can coexist, allowing repetitions. Lean verifies that cached sibling search returns
+    the clades of an explaining tree or proves infeasibility with a short refutation. It bounds
+    the number of trials and compatibility checks by polynomials in the row count and number of
+    distinct supports. We also verify recognition under four mixed event rules, loss-avoidance
+    tests and extraction of an inclusion-minimal conflict on infeasible inputs. The full operation
+    and bit-cost bounds are proved in the paper.
+  authors:
+  - Michael Mislan
+  license: Apache-2.0
+  responsible_maintainers:
+  - Michael Mislan
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 68R10
+  - 92D15
+sources:
+- title: Polynomial-Time Recognition and Reconstruction of Unrestricted 1-Dollo Phylogenies via
+    Forced-Clade Closure and Laminar Grafting
+  authors:
+  - Michael Mislan
+  type: paper
+  relationship: formalizes
+  location: December 2026 manuscript, Sections 2 to 4 and 6, with the declaration map in Table
+    4
+  note: The formal scope table maps the tree, hierarchy and search results.
+- title: 'Dolphyin: A Combinatorial Algorithm for Identifying 1-Dollo Phylogenies in Cancer'
+  authors:
+  - Daniel W. Feng
+  - Mohammed El-Kebir
+  type: paper
+  relationship: background
+  location: WABI 2025, LIPIcs 344, Article 9, Definition 1 and Problem 1
+  url: https://doi.org/10.4230/LIPIcs.WABI.2025.9
+  note: The formalization uses the complete matrix problem with a zero root and unrestricted branching.
+    Unchanged terminal edges are implicit in the row indices.
+  author_endorsement: not-contacted
+- title: 'Dolphyin: a combinatorial algorithm for identifying 1-Dollo phylogenies in cancer'
+  authors:
+  - Daniel W. Feng
+  - Mohammed El-Kebir
+  type: paper
+  relationship: background
+  url: https://doi.org/10.1186/s13015-026-00303-2
+  location: Algorithms for Molecular Biology 21, 11 (2026), doi:10.1186/s13015-026-00303-2, problem
+    formulation and discussion
+  note: Source of the recognition question. Its linear restriction and search procedure are not
+    formalized.
+  author_endorsement: not-contacted
+- title: On Computing the Dollo-1 phylogeny in polynomial time
+  authors:
+  - Paola Bonizzoni
+  - Gianluca Della Vedova
+  - Mauricio Soto Gomez
+  - Gabriella Trucco
+  type: paper
+  relationship: background
+  url: https://arxiv.org/abs/1611.01017v2
+  location: arXiv:1611.01017v2 (2025), abstract and polynomial-time claim
+  note: Earlier claim via skeleton graphs. No result here relies on its correctness.
+  author_endorsement: not-contacted
+status:
+  scope: Complete binary matrices with unrestricted branching. For positive row count, the cached
+    search yields the clades of an explaining tree or rules out every explaining tree and guarantees
+    a refutation. The formal cost counts one initial closure, one closure per trial and the worklist
+    compatibility checks. Refutation is an existence statement. Each trace has at most twice as
+    many steps as there are rows. The machine cost of finding pairs, testing coverage, copying
+    data, implementing tries and processing bits is analysed in the paper. The mixed search verifies
+    correctness without an operation count. Rerooting, empirical results and executable code are
+    outside the comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: Codex
+    tool_setup: Author-directed AI assistance with argument development, formalization, experiments
+      and writing. GPT-6 in Codex revised the proofs, extended verification to edge labellings,
+      search counts, refutations and mixed panels, and prepared this package. The original model
+      version was not independently established.
+  notes: No independent human review is claimed. The Lean proof uses Mathlib.
+fidelity:
+  divergences: The hierarchy interface admits the empty universe. Trees require positive row count.
+    TaxonTree stores the parent of each row leaf as tip i. The unchanged pendant edges are implicit.
+    TreeClades includes the singleton for each row, even if two rows share a parent. Equal column
+    supports are identified within each type. The basic loops choose ordered disjoint pairs and
+    saturate uncovered supports. The cached loop chooses untried sibling unions and scans all
+    supports at each new clade. These specifications use classical finite choice. The worklist
+    is a set of pending clades. Refutation proves existence of short traces, without extracting
+    a certificate file. The size bound on clades uses truncated subtraction.
+review:
+  status: self-assessed
+  notes: The preparation agents checked the statements against the manuscript and tested boundary
+    cases. No independent human statement review or peer review is claimed.
+alignment:
+  namespace: Persistent
+  statements:
+  - source: Manuscript, Lemma 3
+    lean: Persistent.crossed_support_forces
+    module: Solution
+    status: proved
+    note: If a laminar family contains F and covers S, and S and F are incompatible, it contains
+      both their union and the difference F minus S.
+  - source: Manuscript, Theorem 6
+    lean: Persistent.closed_family_safe
+    module: Solution
+    status: proved
+    note: If some laminar cover exists, every closed laminar family H of nonempty sets is contained
+      in some laminar cover. The cover can depend on H.
+  - source: Manuscript, Corollary 6a (from Theorem 6)
+    lean: Persistent.seed_extension_iff
+    module: Solution
+    status: proved
+    note: For supports in U and any family H of nonempty subsets of U, some laminar cover contains
+      H exactly when the unrestricted instance is feasible and saturation of H succeeds with the
+      stated fuel. H need not start laminar.
+  - source: Manuscript, Corollary 6b (from Theorem 6)
+    lean: Persistent.pairwise_extension_iff
+    module: Solution
+    status: proved
+    note: Assume unrestricted feasibility, supports in U and nonempty seeds in U. A single laminar
+      cover contains all seeds if and only if each pair of seeds, allowing repetition, occurs
+      together in some laminar cover that may depend on the pair.
+  - source: Manuscript, Lemma 7
+    lean: Persistent.merge_parts_are_siblings
+    module: Solution
+    status: proved
+    note: Suppose H lies in a laminar family C and A and B are disjoint nonempty members of H
+      with union in C. Every strict superset in H of either part contains the union. A parent
+      need not exist in H.
+  - source: Manuscript, Theorem 8
+    lean: Persistent.one_dollo_decision
+    module: Solution
+    status: proved
+    note: For any finite U and finite family of supports contained in U, the bounded Boolean search
+      accepts exactly when a realizing hierarchy exists on U.
+  - source: Manuscript, Theorem 8
+    lean: Persistent.matrix_reconstruction
+    module: Solution
+    status: proved
+    note: For every complete Boolean matrix, the bounded greedy search returns either a hierarchy
+      realizing all distinct column supports on the row indices or a failure that implies no such
+      hierarchy exists.
+  - source: Manuscript, Theorem 10 (supporting bound)
+    lean: Persistent.polynomial_fuel_bound
+    module: Solution
+    status: proved
+    note: For every natural number n of taxa, the fuel supplied separately to each loop is at
+      most (n + 1) squared.
+  - source: Manuscript, Theorem 10 (supporting bound)
+    lean: Persistent.laminar_card_sharp
+    module: Solution
+    status: proved
+    note: A laminar family of nonempty subsets of U has at most twice the size of U minus one
+      members, with subtraction truncated at zero. No singleton or root assumption is needed.
+  - source: Manuscript, Theorem 10 (supporting bound)
+    lean: Persistent.candidate_card_bound
+    module: Solution
+    status: proved
+    note: At any closed state on m taxa the number of ordered merge candidates is at most the
+      square of max(0, 2m - 1). This counts one round before sibling filtering.
+  - source: Manuscript, Lemma 2
+    lean: Persistent.tree_clades_iff
+    module: Solution
+    status: proved
+    note: For positive row count, a hierarchy realizes the input exactly when it is the full clade
+      family of an explaining tree.
+  - source: Manuscript, Theorem 8
+    lean: Persistent.tree_reconstruction
+    module: Solution
+    status: proved
+    note: The uncached reconstruction finds the clades of an explaining tree or rules out all
+      such trees.
+  - source: Manuscript, Theorem 10 (supporting bound)
+    lean: Persistent.cached_recognition
+    module: Solution
+    status: proved
+    note: Cached sibling search is correct. With b the clade bound, it tries at most b choose
+      two unions and charges at most (b+1)(b+d) compatibility checks per trial for d distinct
+      supports.
+  - source: Manuscript, Proposition 11
+    lean: Persistent.refutation_iff
+    module: Solution
+    status: proved
+    note: For bounded nonempty seeds including all singletons, a refutation exists exactly when
+      no laminar cover contains the seeds.
+  - source: Manuscript, Theorems 8 and 10 and Proposition 11
+    lean: Persistent.cached_phylogeny
+    module: Solution
+    status: proved
+    note: On a nonempty row set, cached search finds the exact clades of an explaining tree or
+      excludes every tree and guarantees a refutation. The polynomial counts closures and worklist
+      compatibility scans.
+  - source: Manuscript, Theorem 14
+    lean: Persistent.mixed_decision
+    module: Solution
+    status: proved
+    note: Bounded mixed search accepts exactly when a single hierarchy obeys all four support
+      rules.
+  - source: Manuscript, Section 6
+    lean: Persistent.loss_avoidance
+    module: Solution
+    status: proved
+    note: On feasible input a nonempty support can be a clade of a covering family exactly when
+      its singleton seed family saturates successfully.
+  - source: Manuscript, Section 6
+    lean: Persistent.minimal_conflict
+    module: Solution
+    status: proved
+    note: One deletion pass on infeasible supports returns an infeasible subfamily with every
+      proper subfamily feasible.
+  - source: Manuscript, Lemma 3
+    lean: Persistent.crossed_events_unique
+    module: Solution
+    status: proved
+    note: For a crossing, every clade pair representing the support by a difference is exactly
+      the forced gain and loss.
+  - source: Manuscript, Section 6
+    lean: Persistent.tree_loss_avoidance
+    module: Solution
+    status: proved
+    note: On a feasible matrix with positive row count, a nonempty column can avoid an actual
+      loss edge exactly when its support saturates successfully.
+  - source: Manuscript, Section 6
+    lean: Persistent.tree_pairwise_avoidance
+    module: Solution
+    status: proved
+    note: Given feasibility and positive row count, simultaneous avoidance on a group is equivalent
+      to avoidance on every pair, allowing repetitions.
+  - source: Manuscript, Theorem 14
+    lean: Persistent.mixed_tree_decision
+    module: Solution
+    status: proved
+    note: For positive row count the mixed decision is equivalent to a single tree with the four
+      prescribed types of edge labelling.
+acknowledgements: Built with Lean 4 and Mathlib.

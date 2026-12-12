@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Persistent.crossed_support_forces",
+    "Persistent.closed_family_safe",
+    "Persistent.seed_extension_iff",
+    "Persistent.pairwise_extension_iff",
+    "Persistent.merge_parts_are_siblings",
+    "Persistent.one_dollo_decision",
+    "Persistent.matrix_reconstruction",
+    "Persistent.polynomial_fuel_bound",
+    "Persistent.laminar_card_sharp",
+    "Persistent.candidate_card_bound",
+    "Persistent.tree_clades_iff",
+    "Persistent.tree_reconstruction",
+    "Persistent.cached_recognition",
+    "Persistent.refutation_iff",
+    "Persistent.cached_phylogeny",
+    "Persistent.mixed_decision",
+    "Persistent.loss_avoidance",
+    "Persistent.minimal_conflict",
+    "Persistent.crossed_events_unique",
+    "Persistent.tree_loss_avoidance",
+    "Persistent.tree_pairwise_avoidance",
+    "Persistent.mixed_tree_decision"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
